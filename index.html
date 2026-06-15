@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zenith: Rage Golf</title>
+    <!-- Premium Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Plus+Jakarta+Sans:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <!-- Meta tags for SEO & styling -->
+    <meta name="description" content="A vertical physics climbing golf rage game. Drag, aim, and launch your ball to reach the summit. Warning: high rage potential.">
+    <meta name="theme-color" content="#0d0b18">
+</head>
+<body>
+    <!-- Main Container -->
+    <div id="game-container">
+        <!-- Game Canvas -->
+        <canvas id="gameCanvas"></canvas>
+
+        <!-- HUD (Heads-up Display) -->
+        <div id="hud" class="hud-layer hidden">
+            <div class="hud-panel left-panel">
+                <div class="hud-item">
+                    <span class="hud-label">TIEMPO</span>
+                    <span id="hud-time" class="hud-value">00:00</span>
+                </div>
+                <div class="hud-item">
+                    <span class="hud-label">LANZAMIENTOS</span>
+                    <span id="hud-shots" class="hud-value">0</span>
+                </div>
+            </div>
+            
+            <div class="hud-panel center-panel">
+                <div class="hud-item height-tracker">
+                    <span class="hud-label">ALTURA</span>
+                    <span id="hud-height" class="hud-value">0m</span>
+                    <span id="hud-max-height" class="hud-subvalue">Máx: 0m</span>
+                </div>
+            </div>
+
+            <div class="hud-panel right-panel">
+                <button id="hud-settings-btn" class="icon-btn" title="Ajustes">
+                    <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+                </button>
+                <button id="hud-reset-btn" class="icon-btn" title="Reiniciar Intento">
+                    <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"></path></svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- Vertical Progress Bar -->
+        <div id="progress-container" class="hidden">
+            <div id="progress-bar-fill"></div>
+            <div id="progress-indicator"></div>
+        </div>
+
+        <!-- Rage Quotes Overlay -->
+        <div id="rage-overlay" class="rage-layer">
+            <div id="rage-quote" class="quote-text"></div>
+        </div>
+
+        <!-- Main Menu Overlay -->
+        <div id="main-menu" class="menu-layer">
+            <div class="menu-glow"></div>
+            <div class="menu-content">
+                <h1 class="game-title">ZENITH</h1>
+                <p class="game-subtitle">Rage Golf Climbing</p>
+                <div class="menu-buttons">
+                    <button id="start-btn" class="btn primary-btn">COMENZAR ESCALADA</button>
+                    <button id="menu-settings-btn" class="btn secondary-btn">AJUSTES</button>
+                    <button id="how-to-btn" class="btn secondary-btn">¿CÓMO JUGAR?</button>
+                </div>
+                <div class="menu-footer">
+                    <span>Intenta llegar a la cima. Si caes, no hay red de seguridad.</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- How To Play Modal -->
+        <div id="how-to-modal" class="modal-layer hidden">
+            <div class="modal-content glass-card">
+                <div class="modal-header">
+                    <h2>CÓMO JUGAR</h2>
+                    <button id="close-how-to" class="close-btn">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <div class="tutorial-step">
+                        <div class="tutorial-icon">🖱️</div>
+                        <p><strong>Apunta y Dispara:</strong> Haz clic izquierdo y arrastra desde cualquier parte para apuntar y definir la fuerza. Suelta para lanzar tu bola blanca.</p>
+                    </div>
+                    <div class="tutorial-step">
+                        <div class="tutorial-icon">🛑</div>
+                        <p><strong>Solo en reposo:</strong> Solo puedes lanzar la bola cuando está completamente quieta sobre una plataforma.</p>
+                    </div>
+                    <div class="tutorial-step">
+                        <div class="tutorial-icon">🧗</div>
+                        <p><strong>Supera los Obstáculos:</strong>
+                            <br><span class="color-dot normal"></span> Gris: Plataforma normal.
+                            <br><span class="color-dot ice"></span> Azul: Hielo resbaladizo (sin fricción).
+                            <br><span class="color-dot sticky"></span> Verde: Pared pegajosa (se adhiere y permite lanzar de nuevo).
+                            <br><span class="color-dot bumper"></span> Rosa: Bumper (rebote de alta velocidad).
+                            <br><span class="color-dot spike"></span> Rojo: Pinchos letales (reinician la sección).
+                        </p>
+                    </div>
+                    <div class="tutorial-step">
+                        <div class="tutorial-icon">⚠️</div>
+                        <p><strong>Ten cuidado:</strong> Un mal tiro y la gravedad te mandará directo al principio. ¡Mantén la calma!</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Settings Modal -->
+        <div id="settings-modal" class="modal-layer hidden">
+            <div class="modal-content glass-card">
+                <div class="modal-header">
+                    <h2>AJUSTES</h2>
+                    <button id="close-settings" class="close-btn">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <div class="setting-item">
+                        <div class="setting-info">
+                            <span class="setting-name">Efectos de Sonido</span>
+                            <span class="setting-desc">Habilita los pings, choques y rebotes.</span>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" id="sound-toggle" checked>
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    <div class="setting-item">
+                        <div class="setting-info">
+                            <span class="setting-name">Música de Fondo</span>
+                            <span class="setting-desc">Música ambiental relajante... para calmar la ira.</span>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" id="music-toggle" checked>
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    <div class="setting-item">
+                        <div class="setting-info">
+                            <span class="setting-name">Vibración de Cámara</span>
+                            <span class="setting-desc">Efecto visual al impactar a alta velocidad.</span>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" id="shake-toggle" checked>
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    <div class="setting-item border-top">
+                        <div class="setting-info">
+                            <span class="setting-name text-danger">Borrar Progreso</span>
+                            <span class="setting-desc">Reinicia tu partida actual y tu mejor marca.</span>
+                        </div>
+                        <button id="delete-progress-btn" class="btn danger-btn">BORRAR</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Win Screen Overlay -->
+        <div id="win-screen" class="menu-layer hidden">
+            <div class="menu-glow win-glow"></div>
+            <div class="menu-content">
+                <div class="win-trophy">🏆</div>
+                <h1 class="win-title">CIMA ALCANZADA</h1>
+                <p class="win-subtitle">Has conquistado el Cenit</p>
+                <div class="win-stats glass-card">
+                    <div class="win-stat">
+                        <span class="stat-label">Tiempo Total</span>
+                        <span id="win-time" class="stat-value">00:00</span>
+                    </div>
+                    <div class="win-stat">
+                        <span class="stat-label">Lanzamientos</span>
+                        <span id="win-shots" class="stat-value">0</span>
+                    </div>
+                </div>
+                <p id="win-record-msg" class="win-record-alert hidden">¡Nueva marca personal!</p>
+                <div class="menu-buttons">
+                    <button id="restart-btn" class="btn primary-btn">VOLVER A JUGAR</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="audio.js"></script>
+    <script src="game.js"></script>
+</body>
+</html>
